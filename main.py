@@ -36,6 +36,9 @@ def validate_png(path):
         raise ValueError("entry.png is %dx%d, over 1024x1024" % (width, height))
     if width <= 0 or height <= 0:
         raise ValueError("entry.png has invalid dimensions")
+    # Whole-image check (RULES.txt): a PNG must run through its IEND chunk.
+    if not data.rstrip().endswith(b"IEND" + struct.pack(">I", 0xAE426082)):
+        raise ValueError("entry.png is truncated: no IEND chunk")
     return width, height, len(data)
 
 
